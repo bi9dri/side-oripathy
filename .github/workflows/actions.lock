@@ -10,7 +10,6 @@ workflows:
         - 'actions/deploy-pages@v5.0.1'
         - 'actions/upload-pages-artifact@v5.0.0'
         - 'oven-sh/setup-bun@v2.2.0'
-    '.github/workflows/osv-scanner.yml': []
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/visual-quality-gates.yml':

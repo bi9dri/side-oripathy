@@ -73,7 +73,7 @@ Note: `bun run test` dispatches to the `test` script in package.json (logic + co
   - Rendering regressions are caught by Visual Quality Gates, which runs on every PR — check it on Astro / CSS bumps, since pushes to `main` deploy straight to production.
   - If CI fails on a Renovate PR, fix it on that branch (replace deprecated APIs, adapt to the new API) rather than closing the PR.
 - **Don't reach for `overrides`.** Fix it by updating the direct dependency. Use `overrides` only when a critical vulnerability is reported against a transitive dependency AND no direct update resolves it — document the advisory, why a direct update isn't viable, and the removal condition in the PR.
-- Vulnerabilities are scanned by OSV-Scanner (`.github/workflows/osv-scanner.yml`): on every PR and daily at 07:00 JST.
+- Vulnerabilities are monitored via Renovate's OSV vulnerability alerts (`osvVulnerabilityAlerts` in `.github/renovate.json5`).
 
 ## Layout
 
