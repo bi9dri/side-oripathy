@@ -41,8 +41,5 @@
     "textlint-rule-no-mix-dearu-desumasu": "6.0.4",
     "textlint-rule-preset-ja-technical-writing": "12.1.0",
     "typescript": "7.0.2"
-  },
-  "patchedDependencies": {
-    "chrome-launcher@1.2.1": "patches/chrome-launcher@1.2.1.patch"
   }
 }
