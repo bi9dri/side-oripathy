@@ -285,8 +285,8 @@ const isCalculatorActive =
 		z-index: 100;
 		border-bottom: var(--prts-layout-border-width) solid var(--prts-layout-border);
 		background-color: var(--prts-glass-bg);
-		backdrop-filter: blur(var(--prts-glass-blur));
 		-webkit-backdrop-filter: blur(var(--prts-glass-blur));
+		backdrop-filter: blur(var(--prts-glass-blur));
 	}
 
 	.site-navbar {
@@ -485,7 +485,7 @@ const isCalculatorActive =
 		color: var(--prts-text-secondary);
 	}
 
-	@media (max-width: 996px) {
+	@media (width <= 996px) {
 		.desktop-only {
 			display: none;
 		}
