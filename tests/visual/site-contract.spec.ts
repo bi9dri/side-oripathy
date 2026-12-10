@@ -30,9 +30,9 @@ function normalizePath(pathname: string): string {
 }
 
 test.describe("site contract", () => {
-	test.beforeEach(({}, testInfo) => {
+	test.beforeEach(() => {
 		test.skip(
-			testInfo.project.name !== "chromium-pc-dark",
+			test.info().project.name !== "chromium-pc-dark",
 			"サイト構造の契約テストは PC ダーク代表環境のみで実行",
 		);
 	});

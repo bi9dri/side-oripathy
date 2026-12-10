@@ -28,9 +28,9 @@ const sampleCcfolia = JSON.stringify({
 });
 
 test.describe("converter behavior", () => {
-	test.beforeEach(({}, testInfo) => {
+	test.beforeEach(() => {
 		test.skip(
-			testInfo.project.name !== "chromium-pc-dark",
+			test.info().project.name !== "chromium-pc-dark",
 			"機能テストは PC ダーク代表環境のみで実行",
 		);
 	});
@@ -112,9 +112,9 @@ test.describe("converter behavior", () => {
 });
 
 test.describe("erosion calculator behavior", () => {
-	test.beforeEach(({}, testInfo) => {
+	test.beforeEach(() => {
 		test.skip(
-			testInfo.project.name !== "chromium-pc-dark",
+			test.info().project.name !== "chromium-pc-dark",
 			"機能テストは PC ダーク代表環境のみで実行",
 		);
 	});
