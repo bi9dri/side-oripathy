@@ -466,7 +466,7 @@ a:hover {
 	animation: fadeInUp 0.6s ease both;
 }
 
-@media screen and (max-width: 576px) {
+@media screen and (width <= 576px) {
 	.doc-prose table th {
 		font-size: 0.75rem;
 		padding: 0.45rem 0.5rem;
