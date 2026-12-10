@@ -55,7 +55,7 @@ const convertLine = (line: string, convertType: ConvertType): string => {
 export const convertCommands = (text: string, convertType: ConvertType): string => {
 	const lines = text
 		.split("\n")
-		.filter((line) => line.indexOf("∞共鳴") === -1)
+		.filter((line) => !line.includes("∞共鳴"))
 		.map((line) => convertLine(line, convertType));
 
 	if (convertType === "seaborn-abyssal") {
@@ -72,7 +72,7 @@ export const convertCcfolia = (text: string, convertType: ConvertType): string =
 
 	const srcParams: { [key: string]: number } = {};
 	for (const param of jsonObj.data.params) {
-		srcParams[param.label] = Number.parseInt(param.value);
+		srcParams[param.label] = Number.parseInt(param.value, 10);
 	}
 
 	switch (convertType) {
@@ -87,13 +87,10 @@ export const convertCcfolia = (text: string, convertType: ConvertType): string =
 			break;
 	}
 
-	const params = [];
-	for (const param in srcParams) {
-		params.push({
-			label: param,
-			value: srcParams[param].toString(),
-		});
-	}
+	const params = Object.entries(srcParams).map(([label, value]) => ({
+		label,
+		value: value.toString(),
+	}));
 
 	const status = [];
 	for (const st of jsonObj.data.status) {
@@ -101,7 +98,7 @@ export const convertCcfolia = (text: string, convertType: ConvertType): string =
 			if (convertType === "seaborn-abyssal") {
 				status.push({
 					label: "共鳴",
-					value: Number.parseInt(st.value) >= 3 ? st.value : "3",
+					value: Number.parseInt(st.value, 10) >= 3 ? st.value : "3",
 					max: "9",
 				});
 			}
