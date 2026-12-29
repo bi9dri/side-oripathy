@@ -27,19 +27,17 @@ const siteTitle = "アークナイツ×エモクロアTRPG サイド・オリパ
 		<aside class="docs-sidebar">
 			<nav aria-label="ドキュメントのサイドバー" class="sidebar-nav">
 				<ul class="sidebar-list">
-					{
-						sidebarDocs.map((doc) => (
-							<li>
-								<a
-									href={`/docs/${doc.slug}`}
-									class="sidebar-link"
-									aria-current={doc.slug === currentSlug ? "page" : undefined}
-								>
-									{doc.title}
-								</a>
-							</li>
-						))
-					}
+					{sidebarDocs.map((doc) => (
+						<li>
+							<a
+								href={`/docs/${doc.slug}`}
+								class="sidebar-link"
+								aria-current={doc.slug === currentSlug ? "page" : undefined}
+							>
+								{doc.title}
+							</a>
+						</li>
+					))}
 				</ul>
 			</nav>
 		</aside>
@@ -50,42 +48,36 @@ const siteTitle = "アークナイツ×エモクロアTRPG サイド・オリパ
 			</article>
 
 			<nav class="docs-pagination" aria-label="ドキュメントページ">
-				{
-					prev && (
-						<a class="pagination-link pagination-link--prev" href={`/docs/${prev.slug}`}>
-							<span class="pagination-label">前へ</span>
-							<span class="pagination-title">« {prev.title}</span>
-						</a>
-					)
-				}
-				{
-					next && (
-						<a class="pagination-link pagination-link--next" href={`/docs/${next.slug}`}>
-							<span class="pagination-label">次へ</span>
-							<span class="pagination-title">{next.title} »</span>
-						</a>
-					)
-				}
+				{prev && (
+					<a class="pagination-link pagination-link--prev" href={`/docs/${prev.slug}`}>
+						<span class="pagination-label">前へ</span>
+						<span class="pagination-title">« {prev.title}</span>
+					</a>
+				)}
+				{next && (
+					<a class="pagination-link pagination-link--next" href={`/docs/${next.slug}`}>
+						<span class="pagination-label">次へ</span>
+						<span class="pagination-title">{next.title} »</span>
+					</a>
+				)}
 			</nav>
 		</main>
 
-		{
-			tocHeadings.length > 0 && (
-				<aside class="docs-toc">
-					<nav aria-label="目次" class="toc-nav">
-						<ul class="toc-list">
-							{tocHeadings.map((heading) => (
-								<li class={`toc-item toc-depth-${heading.depth}`}>
-									<a href={`#${heading.slug}`} class="toc-link">
-										{heading.text}
-									</a>
-								</li>
-							))}
-						</ul>
-					</nav>
-				</aside>
-			)
-		}
+		{tocHeadings.length > 0 && (
+			<aside class="docs-toc">
+				<nav aria-label="目次" class="toc-nav">
+					<ul class="toc-list">
+						{tocHeadings.map((heading) => (
+							<li class={`toc-item toc-depth-${heading.depth}`}>
+								<a href={`#${heading.slug}`} class="toc-link">
+									{heading.text}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			</aside>
+		)}
 	</div>
 </BaseLayout>
 
