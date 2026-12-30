@@ -183,4 +183,32 @@ describe("calcDistribution", () => {
 	test("expectedValue is 0 when danger=0 (no successes possible)", () => {
 		expect(calcDistribution(0, 8, 0).expectedValue).toBe(0);
 	});
+
+	test("computes accurate distribution and closed-form expectedValue for high-reroll UI inputs (100, 2, 10)", () => {
+		const { dist, numDice, expectedValue } = calcDistribution(100, 2, 10);
+		expect(numDice).toBe(21);
+		expect(expectedValue).toBeCloseTo(210, 6);
+		const probSum = dist.reduce((a, b) => a + b, 0);
+		expect(probSum).toBeGreaterThan(0.99);
+		expect(dist.some((prob) => prob >= 0.001)).toBe(true);
+	});
+
+	test("singleDieDist does not produce NaN when p_r >= 1 (danger=0, tolerance=1)", () => {
+		const dist = singleDieDist(0, 1);
+		expect(dist.every((p) => Number.isFinite(p) && p === 0)).toBe(true);
+	});
+
+	test("polyPow handles negative and NaN exponents without infinite recursion", () => {
+		expect(polyPow([0.5, 0.5], -3)).toEqual([1]);
+		expect(polyPow([0.5, 0.5], Number.NaN)).toEqual([1]);
+	});
+
+	test("calcDistribution handles negative and NaN erosionLevel safely", () => {
+		const neg = calcDistribution(-10, 6, 3);
+		const nan = calcDistribution(Number.NaN, 6, 3);
+		expect(neg.numDice).toBe(1);
+		expect(Number.isFinite(neg.expectedValue)).toBe(true);
+		expect(nan.numDice).toBe(1);
+		expect(Number.isFinite(nan.expectedValue)).toBe(true);
+	});
 });

@@ -11,7 +11,7 @@ const { dist, numDice, expectedValue } = calcDistribution(
 	initialTolerance,
 	initialDanger,
 );
-const maxProb = Math.max(...dist);
+const maxProb = dist.reduce((max, prob) => (prob > max ? prob : max), 0);
 const initialRows = dist
 	.map((prob, count) => ({ count, prob }))
 	.filter(({ prob }) => prob >= 0.001);
@@ -152,7 +152,7 @@ const initialCommand = `${numDice}R10[>=${initialTolerance}]<=${initialDanger}`;
 		dangerInput.value = String(danger);
 
 		const { dist, numDice, expectedValue } = calcDistribution(erosionLevel, tolerance, danger);
-		const maxProb = Math.max(...dist);
+		const maxProb = dist.reduce((max, prob) => (prob > max ? prob : max), 0);
 		const rows = dist.map((prob, count) => ({ count, prob })).filter(({ prob }) => prob >= 0.001);
 
 		if (commandEl) {
