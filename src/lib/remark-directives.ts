@@ -18,7 +18,11 @@ const ADMONITION_LABELS: Record<string, string> = {
 };
 
 function transformNode(node: MarkdownNode): void {
-	if (node.type === "containerDirective" && node.name && node.name in ADMONITION_LABELS) {
+	if (
+		node.type === "containerDirective" &&
+		node.name &&
+		Object.hasOwn(ADMONITION_LABELS, node.name)
+	) {
 		node.data = {
 			...node.data,
 			hName: "aside",

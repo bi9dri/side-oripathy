@@ -281,3 +281,42 @@ describe("convertCcfolia — seaborn-abyssal", () => {
 		expect(result.data.commands).toContain("〈∞共鳴〉");
 	});
 });
+
+describe("converter edge cases and idempotency", () => {
+	test('judgeCcfoliaOrPalette returns "commandPalette" when kind is character but data is missing', () => {
+		expect(judgeCcfoliaOrPalette(JSON.stringify({ kind: "character" }))).toBe("commandPalette");
+	});
+
+	test("convertCcfolia does not throw on missing data or missing arrays", () => {
+		const result = JSON.parse(convertCcfolia(JSON.stringify({ kind: "character" }), "normal"));
+		expect(result.kind).toBe("character");
+		expect(Array.isArray(result.data.params)).toBe(true);
+		expect(Array.isArray(result.data.status)).toBe(true);
+		expect(typeof result.data.commands).toBe("string");
+	});
+
+	test("preserves non-numeric params values instead of overwriting with NaN", () => {
+		const input = structuredClone(BASE_CCFOLIA);
+		input.data.params.push({ label: "所属", value: "ロドス" });
+		const result = JSON.parse(convertCcfolia(JSON.stringify(input), "normal"));
+		const affiliation = result.data.params.find((p: { label: string }) => p.label === "所属");
+		expect(affiliation?.value).toBe("ロドス");
+	});
+
+	test("convertCcfolia is idempotent across repeated conversions", () => {
+		const once = convertCcfolia(JSON.stringify(BASE_CCFOLIA), "normal");
+		const twice = convertCcfolia(once, "normal");
+		expect(twice).toBe(once);
+
+		const parsed = JSON.parse(twice);
+		expect(parsed.data.status.filter((s: { label: string }) => s.label === "侵食度")).toHaveLength(
+			1,
+		);
+		expect(
+			parsed.data.status.filter((s: { label: string }) => s.label === "侵食段階"),
+		).toHaveLength(1);
+		expect(
+			parsed.data.commands.split("\n").filter((line: string) => line.includes("〈源石侵食判定〉")),
+		).toHaveLength(1);
+	});
+});

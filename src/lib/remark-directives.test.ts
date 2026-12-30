@@ -233,4 +233,28 @@ describe("remarkOripathyDirectives", () => {
 		expect(inner?.data?.hName).toBe("div");
 		expect(inner?.data?.hProperties).toEqual({ className: ["c-memo"] });
 	});
+
+	test("ignores Object.prototype property names such as constructor and toString", () => {
+		const tree: MarkdownNode = {
+			type: "root",
+			children: [
+				{
+					type: "containerDirective",
+					name: "constructor",
+					children: [{ type: "paragraph", children: [{ type: "text", value: "本文" }] }],
+				},
+				{
+					type: "containerDirective",
+					name: "toString",
+					children: [{ type: "paragraph", children: [{ type: "text", value: "本文" }] }],
+				},
+			],
+		};
+
+		runPlugin(tree);
+		expect(tree.children?.[0]?.data).toBeUndefined();
+		expect(tree.children?.[0]?.children?.length).toBe(1);
+		expect(tree.children?.[1]?.data).toBeUndefined();
+		expect(tree.children?.[1]?.children?.length).toBe(1);
+	});
 });

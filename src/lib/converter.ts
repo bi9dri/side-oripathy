@@ -1,10 +1,13 @@
 export type TextType = "ccfolia" | "commandPalette";
 export type ConvertType = "normal" | "sarkaz-mercenary" | "seaborn-abyssal";
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null && !Array.isArray(value);
+
 export const judgeCcfoliaOrPalette = (text: string): TextType => {
 	try {
-		const jsonObj = JSON.parse(text);
-		if (jsonObj && jsonObj.kind === "character") {
+		const jsonObj: unknown = JSON.parse(text);
+		if (isRecord(jsonObj) && jsonObj.kind === "character" && isRecord(jsonObj.data)) {
 			return "ccfolia";
 		}
 	} catch {}
@@ -55,7 +58,7 @@ const convertLine = (line: string, convertType: ConvertType): string => {
 export const convertCommands = (text: string, convertType: ConvertType): string => {
 	const lines = text
 		.split("\n")
-		.filter((line) => !line.includes("∞共鳴"))
+		.filter((line) => !line.includes("∞共鳴") && !line.includes("〈源石侵食判定〉"))
 		.map((line) => convertLine(line, convertType));
 
 	if (convertType === "seaborn-abyssal") {
@@ -68,40 +71,56 @@ export const convertCommands = (text: string, convertType: ConvertType): string 
 };
 
 export const convertCcfolia = (text: string, convertType: ConvertType): string => {
-	const jsonObj = JSON.parse(text);
+	const jsonObj: unknown = JSON.parse(text);
+	const data = isRecord(jsonObj) && isRecord(jsonObj.data) ? jsonObj.data : {};
+	const rawParams = Array.isArray(data.params) ? data.params : [];
+	const rawStatus = Array.isArray(data.status) ? data.status : [];
+	const rawCommands = typeof data.commands === "string" ? data.commands : "";
 
-	const srcParams: { [key: string]: number } = {};
-	for (const param of jsonObj.data.params) {
-		srcParams[param.label] = Number.parseInt(param.value, 10);
+	const srcParams = new Map<string, string>();
+	for (const param of rawParams) {
+		if (isRecord(param) && typeof param.label === "string") {
+			srcParams.set(param.label, String(param.value ?? ""));
+		}
 	}
 
 	switch (convertType) {
-		case "normal":
-			srcParams["生理的耐性"] = srcParams["身体"] + srcParams["運勢"];
+		case "normal": {
+			const body = Number.parseInt(srcParams.get("身体") ?? "", 10);
+			const luck = Number.parseInt(srcParams.get("運勢") ?? "", 10);
+			srcParams.set(
+				"生理的耐性",
+				String((Number.isNaN(body) ? 0 : body) + (Number.isNaN(luck) ? 0 : luck)),
+			);
 			break;
+		}
 		case "sarkaz-mercenary":
-			srcParams["生理的耐性"] = 2;
+			srcParams.set("生理的耐性", "2");
 			break;
 		case "seaborn-abyssal":
-			srcParams["生理的耐性"] = 12;
+			srcParams.set("生理的耐性", "12");
 			break;
 	}
 
-	const params = Object.entries(srcParams).map(([label, value]) => ({
+	const params = Array.from(srcParams.entries(), ([label, value]) => ({
 		label,
-		value: value.toString(),
+		value,
 	}));
 
 	const status = [];
-	for (const st of jsonObj.data.status) {
-		if (st.label === "共鳴") {
+	for (const st of rawStatus) {
+		if (isRecord(st) && st.label === "共鳴") {
 			if (convertType === "seaborn-abyssal") {
+				const rawValue = String(st.value ?? "");
 				status.push({
 					label: "共鳴",
-					value: Number.parseInt(st.value, 10) >= 3 ? st.value : "3",
+					value: Number.parseInt(rawValue, 10) >= 3 ? rawValue : "3",
 					max: "9",
 				});
 			}
+			continue;
+		}
+		if (isRecord(st) && (st.label === "侵食度" || st.label === "侵食段階")) {
 			continue;
 		}
 		status.push(st);
@@ -140,10 +159,10 @@ export const convertCcfolia = (text: string, convertType: ConvertType): string =
 	return JSON.stringify({
 		kind: "character",
 		data: {
-			...jsonObj.data,
+			...data,
 			params,
 			status,
-			commands: convertCommands(jsonObj.data.commands, convertType),
+			commands: convertCommands(rawCommands, convertType),
 		},
 	});
 };
